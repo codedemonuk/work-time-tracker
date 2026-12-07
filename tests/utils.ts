@@ -32,6 +32,31 @@ describe('getNextWeekdayDate', () => {
 		expect(result).toBe('2024-01-10');
 	});
 
+	it('returns next day for Wednesday (Thursday)', () => {
+		const result = getNextWeekdayDate('2024-01-10');
+		expect(result).toBe('2024-01-11');
+	});
+
+	it('returns next day for Thursday (Friday)', () => {
+		const result = getNextWeekdayDate('2024-01-11');
+		expect(result).toBe('2024-01-12');
+	});
+
+	it('returns Monday for Friday', () => {
+		const result = getNextWeekdayDate('2024-01-12');
+		expect(result).toBe('2024-01-15');
+	});
+
+	it('returns Monday for Saturday', () => {
+		const result = getNextWeekdayDate('2024-01-13');
+		expect(result).toBe('2024-01-15');
+	});
+
+	it('returns Monday for Sunday', () => {
+		const result = getNextWeekdayDate('2024-01-14');
+		expect(result).toBe('2024-01-15');
+	});
+
 	it('handles month boundary', () => {
 		const result = getNextWeekdayDate('2026-03-31');
 		expect(result).toBe('2026-04-01');

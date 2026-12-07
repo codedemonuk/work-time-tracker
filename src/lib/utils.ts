@@ -12,21 +12,15 @@ export function formatDate(dateString: string): string {
 }
 
 export function getNextWeekdayDate(inputDateStr: string): string {
-	const inputDate = new Date(inputDateStr);
-	const nextDay = new Date(inputDate);
-	nextDay.setDate(inputDate.getDate() + 1);
+	// Append a time so the string is parsed as local midnight. A bare
+	// 'YYYY-MM-DD' is interpreted as UTC midnight, which would shift the
+	// weekday (and the resulting date) in timezones west of UTC.
+	const nextDay = new Date(`${inputDateStr}T00:00:00`);
 
-	if (nextDay.getDay() === 0) {
-		nextDay.setDate(inputDate.getDate() + 6);
-	} else if (nextDay.getDay() === 6) {
-		nextDay.setDate(inputDate.getDate() + 2);
-	}
-
-	if (nextDay.getDay() >= 1 && nextDay.getDay() <= 5) {
-		if (nextDay.getDay() === 5) {
-			nextDay.setDate(inputDate.getDate() + 3);
-		}
-	}
+	// Advance one day at a time until a weekday (Monday=1 ... Friday=5) is reached.
+	do {
+		nextDay.setDate(nextDay.getDate() + 1);
+	} while (nextDay.getDay() === 0 || nextDay.getDay() === 6);
 
 	const year = nextDay.getFullYear();
 	const month = String(nextDay.getMonth() + 1).padStart(2, '0');
