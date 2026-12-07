@@ -1,5 +1,33 @@
 import { describe, it, expect } from 'vitest';
-import { formatDate, getNextWeekdayDate, calculateHours, calculateTotalHours, getFirstWeekdayOfMonth, type TimeEntry } from '#lib/utils.js';
+import { formatDate, getNextWeekdayDate, calculateHours, calculateTotalHours, getFirstWeekdayOfMonth, parseLocalDate, toIsoDate, type TimeEntry } from '#lib/utils.js';
+
+describe('parseLocalDate', () => {
+	it('parses a YYYY-MM-DD string as local midnight', () => {
+		const date = parseLocalDate('2024-01-15');
+
+		expect(date.getFullYear()).toBe(2024);
+		expect(date.getMonth()).toBe(0);
+		expect(date.getDate()).toBe(15);
+		expect(date.getHours()).toBe(0);
+		expect(date.getMinutes()).toBe(0);
+		expect(date.getSeconds()).toBe(0);
+	});
+
+	it('produces an invalid date for unparseable input', () => {
+		expect(Number.isNaN(parseLocalDate('not-a-date').getTime())).toBe(true);
+	});
+});
+
+describe('toIsoDate', () => {
+	it('zero-pads month and day', () => {
+		expect(toIsoDate(new Date(2024, 0, 5))).toBe('2024-01-05');
+		expect(toIsoDate(new Date(2024, 11, 31))).toBe('2024-12-31');
+	});
+
+	it('round-trips through parseLocalDate', () => {
+		expect(toIsoDate(parseLocalDate('2024-03-09'))).toBe('2024-03-09');
+	});
+});
 
 describe('formatDate', () => {
 	it('formats a date string in short month format', () => {
@@ -30,6 +58,31 @@ describe('getNextWeekdayDate', () => {
 	it('returns next day for Tuesday (Wednesday)', () => {
 		const result = getNextWeekdayDate('2024-01-09');
 		expect(result).toBe('2024-01-10');
+	});
+
+	it('returns next day for Wednesday (Thursday)', () => {
+		const result = getNextWeekdayDate('2024-01-10');
+		expect(result).toBe('2024-01-11');
+	});
+
+	it('returns next day for Thursday (Friday)', () => {
+		const result = getNextWeekdayDate('2024-01-11');
+		expect(result).toBe('2024-01-12');
+	});
+
+	it('returns Monday for Friday', () => {
+		const result = getNextWeekdayDate('2024-01-12');
+		expect(result).toBe('2024-01-15');
+	});
+
+	it('returns Monday for Saturday', () => {
+		const result = getNextWeekdayDate('2024-01-13');
+		expect(result).toBe('2024-01-15');
+	});
+
+	it('returns Monday for Sunday', () => {
+		const result = getNextWeekdayDate('2024-01-14');
+		expect(result).toBe('2024-01-15');
 	});
 
 	it('handles month boundary', () => {

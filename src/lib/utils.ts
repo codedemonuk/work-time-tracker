@@ -6,32 +6,42 @@ export interface TimeEntry {
 	hours: string;
 }
 
+/**
+ * Parses a 'YYYY-MM-DD' string as local midnight.
+ *
+ * A bare 'YYYY-MM-DD' string is interpreted by `Date` as UTC midnight, which
+ * would shift the calendar day — and with it any local getter such as
+ * `getDay()` — in timezones west of UTC. The time component forces a local
+ * parse so the date's local fields always match the string.
+ */
+export function parseLocalDate(dateStr: string): Date {
+	return new Date(`${dateStr}T00:00:00`);
+}
+
+/**
+ * Formats a `Date` as a local 'YYYY-MM-DD' string with zero-padded month and day.
+ */
+export function toIsoDate(date: Date): string {
+	const year = date.getFullYear();
+	const month = String(date.getMonth() + 1).padStart(2, '0');
+	const day = String(date.getDate()).padStart(2, '0');
+	return `${year}-${month}-${day}`;
+}
+
 export function formatDate(dateString: string): string {
 	const options: Intl.DateTimeFormatOptions = { year: 'numeric', month: 'short', day: 'numeric' };
-	return new Date(dateString).toLocaleDateString(undefined, options);
+	return parseLocalDate(dateString).toLocaleDateString(undefined, options);
 }
 
 export function getNextWeekdayDate(inputDateStr: string): string {
-	const inputDate = new Date(inputDateStr);
-	const nextDay = new Date(inputDate);
-	nextDay.setDate(inputDate.getDate() + 1);
+	const nextDay = parseLocalDate(inputDateStr);
 
-	if (nextDay.getDay() === 0) {
-		nextDay.setDate(inputDate.getDate() + 6);
-	} else if (nextDay.getDay() === 6) {
-		nextDay.setDate(inputDate.getDate() + 2);
-	}
+	// Advance one day at a time until a weekday (Monday=1 ... Friday=5) is reached.
+	do {
+		nextDay.setDate(nextDay.getDate() + 1);
+	} while (nextDay.getDay() === 0 || nextDay.getDay() === 6);
 
-	if (nextDay.getDay() >= 1 && nextDay.getDay() <= 5) {
-		if (nextDay.getDay() === 5) {
-			nextDay.setDate(inputDate.getDate() + 3);
-		}
-	}
-
-	const year = nextDay.getFullYear();
-	const month = String(nextDay.getMonth() + 1).padStart(2, '0');
-	const day = String(nextDay.getDate()).padStart(2, '0');
-	return `${year}-${month}-${day}`;
+	return toIsoDate(nextDay);
 }
 
 export function getFirstWeekdayOfMonth( now: Date): string {
@@ -49,12 +59,7 @@ export function getFirstWeekdayOfMonth( now: Date): string {
 		currentDate.setDate(currentDate.getDate() + 1);
 	}
 
-	// Format the date as YYYY-MM-DD
-	const yearStr = currentDate.getFullYear();
-	const monthStr = String(currentDate.getMonth() + 1).padStart(2, '0');
-	const dayStr = String(currentDate.getDate()).padStart(2, '0');
-
-	return `${yearStr}-${monthStr}-${dayStr}`;
+	return toIsoDate(currentDate);
 }
 
 export function calculateHours(dateStr: string, start: string, end: string): string {
