@@ -5,6 +5,7 @@
         getNextWeekdayDate,
         calculateHours,
         calculateTotalHours,
+        createId,
         type TimeEntry,
         getFirstWeekdayOfMonth
     } from '#lib/utils.js';
@@ -14,6 +15,7 @@
     let startTime = $state('09:00');
     let endTime = $state('11:45');
     let entries = $state<TimeEntry[]>([]);
+    let saveError = $state<string | null>(null);
 
     const showTable = $derived(entries.length > 0);
     const totalHours = $derived(calculateTotalHours(entries));
@@ -39,9 +41,14 @@
 
     function persist(): void {
         // Snapshot the reactive state into plain objects before structured-cloning into IndexedDB
-        saveEntries($state.snapshot(entries)).catch((error) => {
-            console.error('Failed to save entries to IndexedDB', error);
-        });
+        saveEntries($state.snapshot(entries))
+            .then(() => {
+                saveError = null;
+            })
+            .catch((error) => {
+                console.error('Failed to save entries to IndexedDB', error);
+                saveError = 'Could not save your entries. Changes may be lost when the page is reloaded.';
+            });
     }
 
     function addEntry(): void {
@@ -56,7 +63,7 @@
         }
 
         entries = [...entries, {
-            id: Date.now(),
+            id: createId(),
             date,
             startTime,
             endTime,
@@ -70,7 +77,7 @@
         endTime = '11:45';
     }
 
-    function deleteEntry(id: number): void {
+    function deleteEntry(id: string): void {
         entries = entries.filter((entry: TimeEntry) => entry.id !== id);
         persist();
     }
@@ -83,6 +90,13 @@
 
 <div class="container">
     <h1>Work Time Tracker</h1>
+
+    {#if saveError}
+        <div class="error-banner" role="alert">
+            <p>{saveError}</p>
+            <button class="dismiss-btn" aria-label="Dismiss error" onclick={() => (saveError = null)}>×</button>
+        </div>
+    {/if}
 
     <div class="input-section">
         <div class="form-group">

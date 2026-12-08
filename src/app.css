@@ -112,6 +112,37 @@ button:hover {
     color: #7f8c8d;
 }
 
+.error-banner {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    background-color: #fdecea;
+    border: 1px solid #e74c3c;
+    border-radius: 8px;
+    padding: 12px 15px;
+    margin-bottom: 20px;
+}
+
+.error-banner p {
+    color: #c0392b;
+    font-weight: 600;
+}
+
+.dismiss-btn {
+    background: transparent;
+    box-shadow: none;
+    color: #c0392b;
+    padding: 4px 10px;
+    font-size: 18px;
+    line-height: 1;
+}
+
+.dismiss-btn:hover {
+    background-color: rgba(192, 57, 43, 0.1);
+    transform: none;
+}
+
 table {
     width: 100%;
     border-collapse: collapse;

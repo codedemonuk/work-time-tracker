@@ -1,9 +1,21 @@
 export interface TimeEntry {
-	id: number;
+	id: string;
 	date: string;
 	startTime: string;
 	endTime: string;
 	hours: string;
+}
+
+/**
+ * Creates a unique id for a new time entry.
+ *
+ * `Date.now()` was the previous choice, but two entries created within the
+ * same millisecond would share a key and silently overwrite each other in
+ * IndexedDB. UUIDs are unique by construction (requires a secure context,
+ * which the app always runs in).
+ */
+export function createId(): string {
+	return crypto.randomUUID();
 }
 
 /**

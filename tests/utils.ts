@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { formatDate, getNextWeekdayDate, calculateHours, calculateTotalHours, getFirstWeekdayOfMonth, parseLocalDate, toIsoDate, type TimeEntry } from '#lib/utils.js';
+import { formatDate, getNextWeekdayDate, calculateHours, calculateTotalHours, getFirstWeekdayOfMonth, parseLocalDate, toIsoDate, createId, type TimeEntry } from '#lib/utils.js';
 
 describe('parseLocalDate', () => {
 	it('parses a YYYY-MM-DD string as local midnight', () => {
@@ -26,6 +26,21 @@ describe('toIsoDate', () => {
 
 	it('round-trips through parseLocalDate', () => {
 		expect(toIsoDate(parseLocalDate('2024-03-09'))).toBe('2024-03-09');
+	});
+});
+
+describe('createId', () => {
+	it('returns a non-empty string', () => {
+		const id = createId();
+
+		expect(typeof id).toBe('string');
+		expect(id.length).toBeGreaterThan(0);
+	});
+
+	it('returns unique ids across many calls', () => {
+		const ids = new Set(Array.from({ length: 100 }, () => createId()));
+
+		expect(ids.size).toBe(100);
 	});
 });
 
